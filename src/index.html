@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi des CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="band strip"><div class="wrap">
+  <div><h1>Suivi des CRM</h1><p id="sub">Glisse les exports RM et Compliance pour reconstruire l'historique.</p></div>
+  <div class="ctl">
+    <label>Mon périmètre<select id="persp"><option value="Compliance">Compliance</option><option value="RM">RM</option><option value="ALL">RM + Compliance</option></select></label>
+    <label>Regrouper par<select id="gran"><option value="week">Semaine</option><option value="month">Mois</option></select></label>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <div class="drop" id="drop">
+    <div><b>Glisse ici les exports Excel (RM et Compliance)</b>
+      <p class="note">Un fichier RM et un fichier Compliance par date d'export. Tout reste dans ton navigateur, rien n'est envoyé.</p></div>
+    <div class="ctl"><label style="flex-direction:row"><input type="file" id="file" multiple accept=".xlsx,.xls,.xlsm,.csv" hidden><button class="pri" id="pick">Choisir des fichiers</button></label>
+      <button id="demo">Données d'exemple</button></div>
+  </div>
+  <div id="pending"></div>
+  <div id="warns"></div>
+  <details id="snapbox" style="margin-top:10px"><summary id="snapsum">Exports chargés</summary>
+    <div id="snaplist" class="scroll"></div>
+    <div class="ctl" style="margin-top:10px">
+      <button id="bk">Sauvegarder l'historique (.json)</button>
+      <label style="flex-direction:row"><input type="file" id="rest" accept=".json" hidden><button id="restb">Restaurer une sauvegarde</button></label>
+      <button id="wipe">Tout effacer</button>
+    </div>
+  </details>
+</div></section>
+
+<main id="main" hidden>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="ctl">
+    <label>Du<input type="date" id="from"></label>
+    <label>Au<input type="date" id="to"></label>
+    <label style="flex:1 1 14em">N° CRM ou client<input type="search" id="q" placeholder="ex. CRM-1042 ou 778812"></label>
+    <label>RM team<select id="f_team"></select></label>
+    <label>RM<select id="f_rm"></select></label>
+    <label>Type de déficience<select id="f_type"></select></label>
+    <label>Statut<select id="f_statut"></select></label>
+    <label>Workflow<select id="f_workflow"></select></label>
+  </div>
+  <div class="chips" id="chips"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap kpis" id="kpis"></div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap g2">
+  <div class="panel"><h2 id="t1">Stock par responsabilité</h2>
+    <div class="legend"><span><i style="background:var(--rm)"></i>RM</span><span><i style="background:var(--co)"></i>Compliance</span></div>
+    <div class="fig" id="f1"></div></div>
+  <div class="panel"><h2 id="t2">Entrées et sorties</h2>
+    <div class="legend"><span><i style="background:var(--in)"></i>Entrées</span><span><i style="background:var(--out)"></i>Sorties</span></div>
+    <div class="fig" id="f2"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>Répartition du stock actuel</h2><span class="note">Clique sur une barre pour filtrer.</span></div>
+  <div class="g3" id="breaks"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="head"><h2 id="tcrm">CRM</h2>
+    <div class="ctl"><select id="scope"><option value="present">Présents dans mon périmètre</option><option value="passed">Passés par mon périmètre</option><option value="all">Tous</option></select>
+    <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="lateonly">En retard seulement</label>
+    <button id="csv">Exporter (.csv)</button></div></div>
+  <div class="scroll"><table id="tbl"></table></div>
+  <p class="note" id="tnote"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="head"><h2>Mouvements détectés</h2><span class="note" id="evnote"></span></div>
+  <div class="scroll"><table id="evt"></table></div>
+</div></section>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

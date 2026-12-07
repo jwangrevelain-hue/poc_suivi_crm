@@ -1,0 +1,8 @@
+# Vrais exports : ne jamais les versionner (données clients)
+data/*
+!data/exemple/
+.DS_Store
+__pycache__/
+.venv/
+*.json.bak
+~$*.xlsx
