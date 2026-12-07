@@ -1,8 +1,10 @@
 """Génère des exports Excel fictifs (RM et Compliance) pour la démo du dashboard.
 
 Usage : python scripts/generer_exemple.py
-Crée dans data/exemple/ un fichier RM et un fichier Compliance par date d'export,
-avec environ 200 CRM fictifs qui passent d'une responsabilité à l'autre.
+Simule 13 semaines d'exports (un fichier RM et un fichier Compliance par semaine)
+avec des CRM fictifs qui passent d'une responsabilité à l'autre, et les range en deux lots :
+  data/exemple/1-historique/  les 7 semaines les plus anciennes (à importer en premier)
+  data/exemple/2-recents/     les 6 semaines suivantes (pour montrer l'ajout de nouveaux exports)
 Nécessite : pip install openpyxl
 """
 import random
@@ -14,8 +16,9 @@ from openpyxl.styles import Font
 
 COLONNES = ["Reference number", "Statut", "Opening date", "Due date", "Client id", "RM", "RM team",
             "Deficiency type", "Deficient topic", "Deficient document", "Subject", "Post it", "Workflow"]
-NB_CRM = 200
-NB_EXPORTS = 6          # une date d'export par semaine
+NB_CRM = 400
+NB_EXPORTS = 13         # une date d'export par semaine
+NB_HISTORIQUE = 7       # semaines rangées dans le lot « historique »
 SORTIE = Path(__file__).resolve().parent.parent / "data" / "exemple"
 
 random.seed(42)
@@ -27,7 +30,7 @@ workflows = ["Standard", "Fast track", "Remediation"]
 topics = ["Identité", "Patrimoine", "Fiscalité"]
 docs = ["Passeport", "Avis d'imposition", "Attestation employeur", "Relevé bancaire"]
 
-premier = date(2026, 10, 26)
+premier = date(2026, 9, 7)
 dates = [premier + timedelta(weeks=i) for i in range(NB_EXPORTS)]
 exports = {(d, r): [] for d in dates for r in ("RM", "Compliance")}
 
@@ -50,8 +53,9 @@ for n in range(NB_CRM):
         elif x < 0.30:  # CRM clôturé : il disparaît des exports
             break
 
-SORTIE.mkdir(parents=True, exist_ok=True)
 for (d, resp), lignes in exports.items():
+    lot = SORTIE / ("1-historique" if dates.index(d) < NB_HISTORIQUE else "2-recents")
+    lot.mkdir(parents=True, exist_ok=True)
     wb = Workbook()
     ws = wb.active
     ws.title = "Export"
@@ -63,5 +67,5 @@ for (d, resp), lignes in exports.items():
     for row in ws.iter_rows(min_row=2):
         row[2].number_format = row[3].number_format = "DD/MM/YYYY"
     nom = f"export_{'rm' if resp == 'RM' else 'compliance'}_{d.isoformat()}.xlsx"
-    wb.save(SORTIE / nom)
-    print(f"{nom} : {len(lignes)} lignes")
+    wb.save(lot / nom)
+    print(f"{lot.name}/{nom} : {len(lignes)} lignes")

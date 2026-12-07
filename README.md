@@ -11,9 +11,11 @@ dans le navigateur (IndexedDB) et peut être sauvegardé en `.json`.
 ## Lancer le POC
 
 1. Ouvrir `src/index.html` dans Chrome, Edge ou Firefox (double-clic suffit).
-2. Cliquer sur **Choisir des fichiers** et sélectionner les 12 fichiers de `data/exemple/`
-   (ou les glisser sur la zone bleue).
-3. Vérifier la date et la responsabilité de chaque fichier (devinées depuis le nom), puis **Importer**.
+2. Cliquer sur **Choisir des fichiers** et sélectionner les 14 fichiers de `data/exemple/1-historique/`
+   (ou les glisser sur la zone bleue). La date et la responsabilité sont devinées depuis le nom : **Importer**.
+   On obtient 7 semaines d'historique (7 sept. → 19 oct. 2026).
+3. Importer ensuite les 12 fichiers de `data/exemple/2-recents/` : le dashboard complète l'historique
+   jusqu'au 30 nov. 2026, comme si on ajoutait les nouveaux exports au fil des semaines.
 
 Le bouton **Données d'exemple** génère aussi un jeu aléatoire sans aucun fichier.
 
@@ -37,7 +39,9 @@ src/
   app.js              lecture Excel, reconstruction de l'historique, stats, graphiques
   vendor/xlsx...js    bibliothèque SheetJS (lecture Excel, hors ligne)
 data/
-  exemple/            exports fictifs (6 dates × RM + Compliance, 200 CRM)
+  exemple/
+    1-historique/     7 semaines d'exports fictifs (RM + Compliance)
+    2-recents/        6 semaines suivantes, à importer après
 scripts/
   generer_exemple.py  regénère les fichiers fictifs (pip install -r requirements.txt)
 ```
