@@ -22,8 +22,8 @@ Le bouton **Données d'exemple** génère aussi un jeu aléatoire sans aucun fic
 ## Modifier le code sur ton ordi
 
 ```bash
-git clone https://github.com/jwangrevelain-hue/suivi-crm.git
-cd suivi-crm
+git clone https://github.com/jwangrevelain-hue/poc_suivi_crm.git
+cd poc_suivi_crm
 code .            # ouvre le projet dans VS Code
 ```
 
