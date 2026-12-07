@@ -9,15 +9,28 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="login" class="login">
+  <form class="panel" id="loginf" autocomplete="off">
+    <h1>Suivi des CRM</h1>
+    <p class="note">Connecte-toi pour accéder au dashboard.</p>
+    <label>Profil<select id="lu"></select></label>
+    <label>Mot de passe<input type="password" id="lp" autocomplete="current-password"></label>
+    <button class="pri" type="submit" id="lgo" disabled>Chargement…</button>
+    <p class="late" id="lerr" role="alert"></p>
+    <p class="note" id="lhint">Chargement des données…</p>
+  </form>
+</div>
+
 <header class="band strip"><div class="wrap">
   <div><h1>Suivi des CRM</h1><p id="sub">Glisse les exports RM et Compliance pour reconstruire l'historique.</p></div>
   <div class="ctl">
     <label>Mon périmètre<select id="persp"><option value="Compliance">Compliance</option><option value="RM">RM</option><option value="ALL">RM + Compliance</option></select></label>
     <label>Regrouper par<select id="gran"><option value="week">Semaine</option><option value="month">Mois</option></select></label>
+    <div class="who"><span id="who"></span><button id="logout">Se déconnecter</button></div>
   </div>
 </div></header>
 
-<section class="band"><div class="wrap">
+<section class="band admin-only"><div class="wrap">
   <div class="drop" id="drop">
     <div><b>Glisse ici les exports Excel (RM et Compliance)</b>
       <p class="note">Un fichier RM et un fichier Compliance par date d'export. Tout reste dans ton navigateur, rien n'est envoyé.</p></div>
@@ -34,6 +47,17 @@
       <button id="wipe">Tout effacer</button>
     </div>
   </details>
+  <details id="accbox" style="margin-top:10px"><summary id="accsum">Accès RM (mots de passe)</summary>
+    <p class="note">Par défaut, le mot de passe d'un RM est son nom tel qu'il apparaît dans les exports (majuscules, accents et ponctuation ignorés : « A. Martin » ou « amartin »).
+      Tape un mot de passe pour le personnaliser ; vide le champ pour revenir au nom.</p>
+    <div id="acclist" class="scroll"></div>
+    <div class="ctl" style="margin-top:10px;align-items:flex-end">
+      <button id="accreset">Remettre tous les mots de passe = nom du RM</button>
+      <label>Mot de passe admin<input type="text" id="admpw" autocomplete="off"></label>
+      <span class="note" id="accmsg"></span>
+    </div>
+    <p class="note">Simple filtre d'affichage pour le test : les données de tous les RM restent stockées dans ce navigateur. Ce n'est pas une protection contre quelqu'un qui sait utiliser les outils du navigateur.</p>
+  </details>
 </div></section>
 
 <main id="main" hidden>
@@ -43,10 +67,16 @@
     <label>Au<input type="date" id="to"></label>
     <label style="flex:1 1 14em">N° CRM ou client<input type="search" id="q" placeholder="ex. CRM-1042 ou 778812"></label>
     <label>RM team<select id="f_team"></select></label>
-    <label>RM<select id="f_rm"></select></label>
+    <label class="admin-only">RM<select id="f_rm"></select></label>
     <label>Type de déficience<select id="f_type"></select></label>
     <label>Statut<select id="f_statut"></select></label>
     <label>Workflow<select id="f_workflow"></select></label>
+    <div class="rng"><span>Retard (jours) : <b id="rlab">tous</b></span>
+      <div class="dual"><div class="trk"><i id="rfill"></i></div>
+        <input type="range" id="rlo" min="0" max="0" value="0" step="1" aria-label="Retard minimum (jours)">
+        <input type="range" id="rhi" min="0" max="0" value="0" step="1" aria-label="Retard maximum (jours)"></div>
+      <div class="ends"><span>0 j</span><span id="rmaxl">0 j</span></div></div>
+    <button class="pri" id="xlsx" style="align-self:flex-end;margin-left:auto" title="Classeur Excel avec les stats de la vue affichée (périmètre, période, filtres)">Exporter les stats (Excel)</button>
   </div>
   <div class="chips" id="chips"></div>
 </div></section>
@@ -71,7 +101,10 @@
   <div class="head"><h2 id="tcrm">CRM</h2>
     <div class="ctl"><select id="scope"><option value="present">Présents dans mon périmètre</option><option value="passed">Passés par mon périmètre</option><option value="all">Tous</option></select>
     <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="lateonly">En retard seulement</label>
-    <button id="csv">Exporter (.csv)</button></div></div>
+    <button id="csv">Exporter (.csv)</button>
+    <button id="sx" title="Grand tableau Excel : une ligne par CRM avec contacts et notes, plus le journal complet">Tableau de suivi (Excel)</button>
+    <label style="flex-direction:row"><input type="file" id="sfile" accept=".xlsx,.xlsm" hidden><button id="sib" title="Relit un tableau de suivi Excel et ajoute les entrées manquantes (sans doublons)">Importer un suivi</button></label></div></div>
+  <p class="note" id="smsg" role="status"></p>
   <div class="scroll"><table id="tbl"></table></div>
   <p class="note" id="tnote"></p>
 </div></section>
